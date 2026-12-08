@@ -4,6 +4,8 @@ Adds a **✨ Prompt Master** button above the message box. Type a rough prompt, 
 
 You can also type `/prompt-master` to rewrite the current draft, or `/prompt-master <rough text>` to rewrite that text.
 
+Where the button doesn't show, such as a session viewed over Remote Control, start your message with `pm:`. For example: `pm: fix the login bug and add a test`. Prompt Master rewrites it on the way in, and Claude answers the improved prompt.
+
 The rewrite is one short model call (Sonnet, low effort). Nothing is sent to the assistant until you press Enter.
 
 ## Install

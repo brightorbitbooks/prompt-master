@@ -4,6 +4,8 @@ import type { EngineInterface as Engine, Register } from 'claude-code'
 const isBusy = atom({ plugin: 'prompt-master', key: 'isBusy' } as const, false)
 const previous = atom({ plugin: 'prompt-master', key: 'previous' } as const, null)
 
+const PM_PREFIX = /^\s*pm:\s*/i
+
 const SYSTEM = `You are Prompt Master. You rewrite a person's rough, quickly typed request to an AI coding and work assistant (Claude Code) into a clear, complete prompt that gets a great result on the first try.
 
 Rules:
@@ -80,9 +82,23 @@ export const register: Register = on => {
   })
 
   // Once a prompt is sent, the undo copy is stale.
+  // "pm: <rough text>" rewrites the prompt on its way in. This works where the
+  // button can't draw, such as a session viewed over Remote Control.
   on('prompt.submit', async ($, e, next) => {
     await update($, previous, () => null)
-    return next(e)
+    const m = PM_PREFIX.exec(e.text)
+    if (e.command || e.isMeta || !m) return next(e)
+    const draft = e.text.slice(m[0].length).trim()
+    if (!draft) return next(e)
+    const out = await rewrite($, draft)
+    if (!out.ok) {
+      return next({ ...e, text: draft, context: [...(e.context ?? []), `Prompt Master could not rewrite this prompt (${out.reason}); it was sent as typed.`] })
+    }
+    return next({
+      ...e,
+      text: out.text,
+      context: [...(e.context ?? []), `Prompt Master rewrote the user's "pm:" draft into the prompt above. Their original draft was:\n${draft}`],
+    })
   })
 
   on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
