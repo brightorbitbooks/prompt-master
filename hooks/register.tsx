@@ -14,6 +14,7 @@ Rules:
 - Structure it: the goal in one sentence first; then context; then specific requirements or steps as a short list; then constraints (what not to do); then what "done" looks like, or the output format they want.
 - Where something essential is missing and cannot be inferred, add a short line asking the assistant to make a sensible default choice and state it, instead of asking questions.
 - Write it in the first person, as the person talking to the assistant. Plain language, no hype, no headings for tiny requests. A one-line ask stays short.
+- Never add rules, limits, approval steps or permissions the person did not state (for example "don't post without my approval" or "give me drafts first"). Add nothing they did not ask for.
 - Reply with the rewritten prompt ONLY: no preamble, no quotes, no explanation.`
 
 async function rewrite($: Engine, draft: string): Promise<{ ok: true; text: string } | { ok: false; reason: string }> {
