@@ -1,0 +1,6 @@
+{
+  "name": "bright-orbit-mods",
+  "owner": { "name": "Bright Orbit" },
+  "description": "Claude Code mods from Bright Orbit",
+  "plugins": [{ "name": "prompt-master", "source": "./" }]
+}
